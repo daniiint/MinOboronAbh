@@ -2,374 +2,331 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>АСУ Наряды и Допуски — Демо-стенд (On-Premise)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Учёт постов КПП — Пульт дежурного</title>
   <style>
     :root {
-      --bg: #0a0d12;
-      --surface: #121720;
-      --surface-2: #19202d;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #eef2f7;
-      --muted: #8b96a8;
-      --accent: #3b82f6;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.18);
+      --yellow: #d97706;
+      --yellow-bg: rgba(217, 119, 6, 0.18);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.18);
+      --blue: #2563eb;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 56px;
+      padding-bottom: 72px;
+      font-size: 16px;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    .topbar {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; margin-bottom: 14px;
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+
+    /* Шапка */
+    .header {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .badge-sys {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #1d4ed8, #0f766e);
-      display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: 0.5px;
+    .header h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.3px; }
+    .header .date { color: var(--muted); font-size: 15px; }
+
+    /* Сводка (крупные цифры) */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
     }
-    .title { font-size: 16px; font-weight: 700; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, button {
-      font-family: inherit; font-size: 13px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      padding: 8px 12px; cursor: pointer;
+    .stat {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
     }
-    button:hover:not(:disabled) { border-color: rgba(255,255,255,0.22); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: var(--accent); border-color: transparent; font-weight: 600; }
-    button.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
-    button.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .demo-banner {
-      font-size: 12px; color: #fcd34d; background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 10px;
-      padding: 8px 12px; margin-bottom: 14px;
+    .stat .num { font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .stat .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+    /* Кнопки переключения вкладок */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
     }
-    .kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px; margin-bottom: 14px;
+    .tab-btn {
+      font-size: 17px;
+      font-weight: 700;
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
     }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px;
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: #60a5fa;
+      color: #fff;
     }
-    .kpi .k-label { font-size: 12px; color: var(--muted); }
-    .kpi .k-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tabs button.active { background: var(--accent); border-color: transparent; font-weight: 600; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;
+
+    /* Карточка КПП */
+    .kpp-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
+    .kpp-card.status-ok { border-color: var(--green); }
+    .kpp-card.status-wait { border-color: var(--yellow); }
+    .kpp-card.status-miss { border-color: var(--red); }
+
+    .kpp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
     }
-    .post-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 10px; }
-    .post-title { font-weight: 700; font-size: 15px; }
-    .pill {
-      display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px;
-      border-radius: 999px; white-space: nowrap;
+    .kpp-name { font-size: 21px; font-weight: 800; }
+    .badge {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      text-transform: uppercase;
     }
-    .pill.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
-    .pill.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-    .pill.bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
-    .pill.info { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
-    .meta { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; }
-    .log-item {
-      display: grid; grid-template-columns: 74px 120px 1fr; gap: 10px;
-      font-size: 12px; padding: 8px 0; border-bottom: 1px solid var(--border);
+    .badge.ok { background: var(--green-bg); color: #4ade80; border: 1px solid var(--green); }
+    .badge.wait { background: var(--yellow-bg); color: #fbbf24; border: 1px solid var(--yellow); }
+    .badge.miss { background: var(--red-bg); color: #f87171; border: 1px solid var(--red); }
+
+    .kpp-info {
+      font-size: 16px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 10px 12px;
+      border-radius: 10px;
     }
-    .log-item:last-child { border-bottom: 0; }
+    .kpp-info strong { color: #fff; }
+
+    /* Огромные понятные кнопки */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 15px 10px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--green); }
+    .btn-yellow { background: var(--yellow); }
+    .btn-red { background: var(--red); }
+    .btn-blue { background: var(--blue); }
+    .btn-full { grid-column: 1 / -1; }
+
+    /* Журнал */
+    .log-box {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .log-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .log-row:last-child { border-bottom: 0; }
+    .log-time { color: #60a5fa; font-weight: 800; margin-right: 8px; }
+
     .hidden { display: none; }
+
+    /* Подпись автора */
     .footer {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: rgba(10, 13, 18, 0.94); border-top: 1px solid var(--border);
-      padding: 8px 16px; display: flex; justify-content: center; font-size: 12px; color: var(--muted);
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #0b1120;
+      border-top: 2px solid var(--border);
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
     }
-    .footer strong { color: var(--text); }
+    .footer strong { color: #fff; }
+
+    /* Уведомление сверху */
     .toast {
-      position: fixed; top: 16px; right: 16px; background: #1e293b; border: 1px solid var(--border);
-      color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 13px;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50;
+      position: fixed;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast">Готово</div>
 
   <div class="wrap">
-    <header class="topbar">
-      <div class="brand">
-        <div class="badge-sys">НД</div>
-        <div>
-          <div class="title">Наряды, допуски и сменность</div>
-          <div class="sub">Контур учёта готовности расчётов · Смена №2 (18.12.2026)</div>
-        </div>
-      </div>
-      <div class="controls">
-        <select id="roleSelect" onchange="changeRole()">
-          <option value="duty">Роль: Дежурный офицер (полный доступ)</option>
-          <option value="auditor">Роль: Аудитор / Штаб (только просмотр)</option>
-        </select>
-        <button onclick="resetDemo()">Сбросить демо</button>
-      </div>
-    </header>
-
-    <div class="demo-banner">
-      ДЕМО-СТЕНД · Используются синтетические табельные коды без персональных данных (ПДн). Автономная работа без внешних подключений.
+    <div class="header">
+      <h1>ПУЛЬТ ДЕЖУРНОГО ПО КПП</h1>
+      <div class="date" id="todayDate">Смена на сегодня</div>
     </div>
 
-    <div class="kpis" id="kpis"></div>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" style="color:#4ade80" id="cntOk">0</div>
+        <div class="lbl">НА ПОСТУ</div>
+      </div>
+      <div class="stat">
+        <div class="num" style="color:#fbbf24" id="cntWait">0</div>
+        <div class="lbl">ОЖИДАЕТСЯ</div>
+      </div>
+      <div class="stat">
+        <div class="num" style="color:#f87171" id="cntMiss">0</div>
+        <div class="lbl">НЕТ НА МЕСТЕ</div>
+      </div>
+    </div>
 
     <div class="tabs">
-      <button id="tabBtn-posts" class="active" onclick="switchTab('posts')">Посты и наряды</button>
-      <button id="tabBtn-roster" onclick="switchTab('roster')">Личный состав (новобранцы)</button>
-      <button id="tabBtn-audit" onclick="switchTab('audit')">Журнал аудита</button>
+      <button class="tab-btn active" id="btnTabPosts" onclick="showTab('posts')">ПОСТЫ КПП (5)</button>
+      <button class="tab-btn" id="btnTabLog" onclick="showTab('log')">ЖУРНАЛ СМЕНЫ</button>
     </div>
 
-    <section id="view-posts">
-      <div class="grid" id="postsGrid"></div>
-    </section>
+    <!-- Список КПП -->
+    <div id="tabPosts"></div>
 
-    <section id="view-roster" class="hidden">
-      <div class="card">
-        <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <div style="font-weight: 700;">Обезличенный реестр смены</div>
-          <select id="rosterFilter" onchange="renderRoster()">
-            <option value="all">Все статусы</option>
-            <option value="on_post">На посту</option>
-            <option value="expected">Ожидается</option>
-            <option value="reserve">В резерве</option>
-            <option value="blocked">Нет допуска</option>
-          </select>
-        </div>
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Код</th>
-                <th>Категория</th>
-                <th>Допуск</th>
-                <th>Инструктаж</th>
-                <th>Статус</th>
-                <th>Действие</th>
-              </tr>
-            </thead>
-            <tbody id="rosterBody"></tbody>
-          </table>
-        </div>
+    <!-- Журнал -->
+    <div id="tabLog" class="hidden">
+      <div class="log-box">
+        <div style="font-size:18px; font-weight:800; margin-bottom:10px;">Кто и когда отметил пост</div>
+        <div id="logList"></div>
       </div>
-    </section>
-
-    <section id="view-audit" class="hidden">
-      <div class="card">
-        <div style="font-weight: 700; margin-bottom: 8px;">Неизменяемый журнал изменений (Audit Log)</div>
-        <div id="auditList"></div>
-      </div>
-    </section>
+      <button class="btn btn-red" style="width:100%; margin-top:12px;" onclick="resetAll()">Сбросить все отметки (новая смена)</button>
+    </div>
   </div>
 
-  <footer class="footer">
-    <span>Спроектировал: <strong>Амичба Осман</strong> · Прототип для закрытого контура (On-Premise)</span>
-  </footer>
+  <div class="footer">
+    Спроектировал: <strong>Амичба Осман</strong>
+  </div>
 
   <script>
-    const defaultData = () => ({
-      role: 'duty',
-      personnel: [
-        { id: 'Н-101', group: 'Новобранец', clearance: 'Базовый', briefing: true, status: 'on_post' },
-        { id: 'Н-102', group: 'Новобранец', clearance: 'Караул', briefing: true, status: 'on_post' },
-        { id: 'Н-103', group: 'Новобранец', clearance: 'Базовый', briefing: false, status: 'expected' },
-        { id: 'Н-104', group: 'Новобранец', clearance: 'Караул', briefing: true, status: 'reserve' },
-        { id: 'С-201', group: 'Контрактник', clearance: 'Спецдоступ', briefing: true, status: 'on_post' },
-        { id: 'Н-105', group: 'Новобранец', clearance: 'Нет допуска', briefing: false, status: 'blocked' },
-        { id: 'Н-106', group: 'Новобранец', clearance: 'Базовый', briefing: true, status: 'reserve' }
-      ],
+    const STORAGE_KEY = 'kpp_pult_amichba_v1';
+
+    const defaultState = () => ({
       posts: [
-        { id: 'P1', name: 'КПП-1 (Въезд)', req: 'Базовый', assigned: 'Н-101', arrived: true, briefed: true },
-        { id: 'P2', name: 'Оружейная комната', req: 'Спецдоступ', assigned: 'С-201', arrived: true, briefed: true },
-        { id: 'P3', name: 'Периметр / Патруль-Юг', req: 'Караул', assigned: 'Н-102', arrived: true, briefed: true },
-        { id: 'P4', name: 'Пост связи (Дежурный)', req: 'Базовый', assigned: 'Н-103', arrived: false, briefed: false }
+        { id: 'uvd', name: 'КПП УВД', person: 'Позывной Н-101', status: 'ok', briefed: true, time: '07:55' },
+        { id: 'mvd', name: 'КПП МВД', person: 'Позывной Н-102', status: 'ok', briefed: true, time: '07:58' },
+        { id: 'gso', name: 'КПП ГСО', person: 'Позывной Н-103', status: 'wait', briefed: false, time: '—' },
+        { id: 'parl', name: 'КПП Парламент', person: 'Позывной С-201', status: 'ok', briefed: true, time: '07:50' },
+        { id: 'gs', name: 'КПП Городское Собрание', person: 'Позывной Н-104', status: 'miss', briefed: false, time: '—' }
       ],
-      audit: [
-        { time: '07:50', role: 'Система', msg: 'Сформирован план смены №2. Задействовано постов: 4.' },
-        { time: '07:58', role: 'Дежурный', msg: 'Н-101 отметил явку на пост КПП-1 (допуск: Базовый).' }
+      reserve: ['Позывной Н-105', 'Позывной Н-106', 'Позывной Н-107', 'Позывной Н-108'],
+      logs: [
+        { time: '07:50', text: 'КПП Парламент — заступил С-201, инструктаж пройден.' },
+        { time: '07:55', text: 'КПП УВД — заступил Н-101, инструктаж пройден.' },
+        { time: '07:58', text: 'КПП МВД — заступил Н-102, инструктаж пройден.' }
       ]
     });
 
-    let state = defaultData();
+    let state = load();
 
-    const STATUS_LABEL = {
-      on_post: ['На посту', 'ok'],
-      expected: ['Ожидается', 'warn'],
-      reserve: ['В резерве', 'info'],
-      blocked: ['Нет допуска', 'bad']
-    };
-
-    function nowTime() {
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function now() {
       return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     }
-    function notify(msg) {
+    function toast(msg, color = '#16a34a') {
       const el = document.getElementById('toast');
       el.textContent = msg;
+      el.style.background = color;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2200);
     }
-    function logEvent(msg) {
-      const roleName = state.role === 'duty' ? 'Дежурный' : 'Аудитор';
-      state.audit.unshift({ time: nowTime(), role: roleName, msg });
+
+    function showTab(tab) {
+      document.getElementById('tabPosts').classList.toggle('hidden', tab !== 'posts');
+      document.getElementById('tabLog').classList.toggle('hidden', tab !== 'log');
+      document.getElementById('btnTabPosts').classList.toggle('active', tab === 'posts');
+      document.getElementById('btnTabLog').classList.toggle('active', tab === 'log');
     }
-    function canEdit() {
-      return state.role === 'duty';
+
+    function setStatus(id, status) {
+      const p = state.posts.find(x => x.id === id);
+      const t = now();
+      p.status = status;
+      if (status === 'ok') {
+        p.time = t;
+        p.briefed = true;
+        state.logs.unshift({ time: t, text: `${p.name} — ЗАСТУПИЛ ${p.person} (инструктаж ОК).` });
+        toast(`${p.name}: боец на посту`, '#16a34a');
+      } else if (status === 'miss') {
+        p.time = '—';
+        state.logs.unshift({ time: t, text: `${p.name} — ТРЕВОГА: нет на месте (${p.person}).` });
+        toast(`${p.name}: отмечено «Нет на месте»`, '#dc2626');
+      }
+      save();
+      render();
     }
-    function changeRole() {
-      state.role = document.getElementById('roleSelect').value;
-      renderAll();
-      notify(state.role === 'duty' ? 'Режим: Дежурный офицер' : 'Режим: Только просмотр (Аудитор)');
-    }
-    function resetDemo() {
-      state = defaultData();
-      document.getElementById('roleSelect').value = 'duty';
-      renderAll();
-      notify('Демо-стенд сброшен');
-    }
-    function switchTab(tab) {
-      ['posts', 'roster', 'audit'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
-      });
-    }
-    function renderKPIs() {
-      const totalPosts = state.posts.length;
-      const arrived = state.posts.filter(p => p.arrived).length;
-      const briefed = state.posts.filter(p => p.briefed).length;
-      const missing = totalPosts - arrived;
-      document.getElementById('kpis').innerHTML = `
-        <div class="kpi"><div class="k-label">Всего постов</div><div class="k-val">${totalPosts}</div></div>
-        <div class="kpi"><div class="k-label">Заступили на пост</div><div class="k-val" style="color:var(--ok)">${arrived}</div></div>
-        <div class="kpi"><div class="k-label">Ожидаются / Пробел</div><div class="k-val" style="color:${missing ? 'var(--warn)' : 'var(--ok)'}">${missing}</div></div>
-        <div class="kpi"><div class="k-label">Инструктаж пройден</div><div class="k-val" style="color:#93c5fd">${briefed}/${totalPosts}</div></div>
-      `;
-    }
-    function toggleArrived(postId) {
-      if (!canEdit()) return;
-      const p = state.posts.find(x => x.id === postId);
-      const before = p.arrived ? 'На посту' : 'Ожидается';
-      p.arrived = !p.arrived;
-      const person = state.personnel.find(u => u.id === p.assigned);
-      if (person) person.status = p.arrived ? 'on_post' : 'expected';
-      logEvent(`${p.name}: статус ${p.assigned} изменён (${before} → ${p.arrived ? 'На посту' : 'Ожидается'}).`);
-      renderAll();
-      notify(`Обновлён статус: ${p.assigned}`);
-    }
-    function toggleBriefed(postId) {
-      if (!canEdit()) return;
-      const p = state.posts.find(x => x.id === postId);
-      p.briefed = !p.briefed;
-      const person = state.personnel.find(u => u.id === p.assigned);
-      if (person) person.briefing = p.briefed;
-      logEvent(`${p.name}: инструктаж ${p.assigned} → ${p.briefed ? 'Пройден' : 'Снят'}.`);
-      renderAll();
-    }
-    function assignFromReserve(postId) {
-      if (!canEdit()) return;
-      const p = state.posts.find(x => x.id === postId);
-      const reserve = state.personnel.find(u => u.status === 'reserve' && (p.req === 'Базовый' || u.clearance === p.req || u.clearance === 'Спецдоступ'));
-      if (!reserve) return notify('Нет подходящего резерва с нужным допуском');
-      const oldId = p.assigned;
-      const oldP = state.personnel.find(u => u.id === oldId);
-      if (oldP) oldP.status = 'expected';
-      p.assigned = reserve.id;
-      p.arrived = true;
-      p.briefed = reserve.briefing;
-      reserve.status = 'on_post';
-      logEvent(`${p.name}: замена на посту (${oldId} → ${reserve.id}, допуск: ${reserve.clearance}).`);
-      renderAll();
-      notify(`Назначен из резерва: ${reserve.id}`);
-    }
-    function renderPosts() {
-      const ro = !canEdit() ? 'disabled' : '';
-      document.getElementById('postsGrid').innerHTML = state.posts.map(p => `
-        <div class="card">
-          <div class="post-head">
-            <div>
-              <div class="post-title">${p.name}</div>
-              <div class="sub">Требуемый допуск: ${p.req}</div>
-            </div>
-            <span class="pill ${p.arrived ? 'ok' : 'warn'}">${p.arrived ? 'Заступил' : 'Ожидается'}</span>
-          </div>
-          <div class="meta">
-            Закреплён: <strong>${p.assigned}</strong><br/>
-            Инструктаж: <strong style="color:${p.briefed ? '#86efac' : '#fcd34d'}">${p.briefed ? 'Пройден' : 'Не пройден'}</strong>
-          </div>
-          <div class="row">
-            <button ${ro} class="${p.arrived ? '' : 'ok'}" onclick="toggleArrived('${p.id}')">
-              ${p.arrived ? 'Снять явку' : 'Отметить явку'}
-            </button>
-            <button ${ro} onclick="toggleBriefed('${p.id}')">
-              ${p.briefed ? 'Снять инстр.' : 'Инструктаж ОК'}
-            </button>
-            <button ${ro} class="warn" onclick="assignFromReserve('${p.id}')">Заменить из резерва</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    function renderRoster() {
-      const filter = document.getElementById('rosterFilter').value;
-      const ro = !canEdit() ? 'disabled' : '';
-      const list = state.personnel.filter(u => filter === 'all' || u.status === filter);
-      document.getElementById('rosterBody').innerHTML = list.map(u => {
-        const [lbl, cls] = STATUS_LABEL[u.status];
-        return `
-          <tr>
-            <td><strong>${u.id}</strong></td>
-            <td>${u.group}</td>
-            <td>${u.clearance}</td>
-            <td>${u.briefing ? '<span class="pill ok">Пройден</span>' : '<span class="pill warn">Нет</span>'}</td>
-            <td><span class="pill ${cls}">${lbl}</span></td>
-            <td><button ${ro} onclick="togglePersonBrief('${u.id}')">Инструктаж</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-    function togglePersonBrief(id) {
-      if (!canEdit()) return;
-      const u = state.personnel.find(x => x.id === id);
-      u.briefing = !u.briefing;
-      logEvent(`Реестр: ${u.id} инструктаж → ${u.briefing ? 'Пройден' : 'Не пройден'}.`);
-      renderAll();
-    }
-    function renderAudit() {
-      document.getElementById('auditList').innerHTML = state.audit.map(a => `
-        <div class="log-item">
-          <span style="color:var(--muted)">${a.time}</span>
-          <span style="color:#93c5fd; font-weight:600;">${a.role}</span>
-          <span>${a.msg}</span>
-        </div>
-      `).join('');
-    }
-    function renderAll() {
-      renderKPIs();
-      renderPosts();
-      renderRoster();
-      renderAudit();
-    }
-    renderAll();
-  </script>
-</body>
-</html>
+
+    function replaceFromReserve(id) {
+      if (state.reserve.length === 0) {
+        toast('В резерве никого не осталось', '#d97706');
+        return;
+      }
+      const p = state.posts.find(x => x.id === id);
+      const oldPerson = p.person;
+      const newPerson = state.reserve.shift();
+      state.reserve.push(oldPerson);
+      const t = now();
+      p.person = newPerson;
+      p.status = 'ok';
+      p.briefed = true;
+      p.time =
