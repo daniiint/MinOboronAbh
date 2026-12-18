@@ -329,4 +329,65 @@
       p.person = newPerson;
       p.status = 'ok';
       p.briefed = true;
-      p.time =
+      p.time = t;
+      state.logs.unshift({ time: t, text: `${p.name} — ЗАМЕНА: вместо ${oldPerson} заступил ${newPerson}.` });
+      save();
+      render();
+      toast(`${p.name}: заменён на ${newPerson}`, '#2563eb');
+    }
+
+    function resetAll() {
+      state = defaultState();
+      save();
+      render();
+      toast('Смена сброшена', '#2563eb');
+    }
+
+    function render() {
+      const ok = state.posts.filter(p => p.status === 'ok').length;
+      const wait = state.posts.filter(p => p.status === 'wait').length;
+      const miss = state.posts.filter(p => p.status === 'miss').length;
+      document.getElementById('cntOk').textContent = ok;
+      document.getElementById('cntWait').textContent = wait;
+      document.getElementById('cntMiss').textContent = miss;
+
+      const d = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('todayDate').textContent = `Смена: ${d}`;
+
+      const badgeMap = {
+        ok: ['НА ПОСТУ', 'ok'],
+        wait: ['ОЖИДАЕТСЯ', 'wait'],
+        miss: ['НЕТ НА МЕСТЕ', 'miss']
+      };
+
+      document.getElementById('tabPosts').innerHTML = state.posts.map(p => {
+        const [label, cls] = badgeMap[p.status];
+        return `
+          <div class="kpp-card status-${p.status}">
+            <div class="kpp-top">
+              <div class="kpp-name">${p.name}</div>
+              <div class="badge ${cls}">${label}</div>
+            </div>
+            <div class="kpp-info">
+              Боец: <strong>${p.person}</strong><br>
+              Инструктаж: <strong style="color:${p.briefed ? '#4ade80' : '#fbbf24'}">${p.briefed ? 'ПРОЙДЕН' : 'НЕ ПРОЙДЕН'}</strong><br>
+              Время явки: <strong>${p.time}</strong>
+            </div>
+            <div class="actions">
+              <button class="btn btn-green" onclick="setStatus('${p.id}', 'ok')">ПРИШЁЛ (НА ПОСТУ)</button>
+              <button class="btn btn-red" onclick="setStatus('${p.id}', 'miss')">НЕТ НА МЕСТЕ</button>
+              <button class="btn btn-blue btn-full" onclick="replaceFromReserve('${p.id}')">ЗАМЕНИТЬ ИЗ РЕЗЕРВА</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('logList').innerHTML = state.logs.map(l => `
+        <div class="log-row"><span class="log-time">${l.time}</span>${l.text}</div>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
